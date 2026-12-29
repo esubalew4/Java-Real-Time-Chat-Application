@@ -85,10 +85,13 @@ chat messages and join/leave notices. Restarting the server clears the history.
 - `ChatServer` accepts connections and creates a handler task per client.
 - `ClientHandler` reads commands from one socket and performs cleanup.
 - `ChatHistory` keeps a bounded 100-line history and coordinates history replay
-  with live broadcasts to avoid missing messages during a join.
+  with live broadcasts to avoid missing messages during a join. It also assigns
+  unique palette colors atomically as clients join and releases them on leave.
 - `ServerConnection` handles client socket I/O on a background reader thread.
-- `ChatClientUI` handles Swing presentation and user interaction.
-- `Protocol` centralizes the shared command prefixes.
+- `ChatClientUI` handles Swing presentation and user interaction, including
+  server-assigned bold sender colors, a green send button, and a modern message
+  composer.
+- `Protocol` centralizes command prefixes and the UTF-8 color-assignment message.
 - `ConcurrentHashMap` manages active clients and unique display names.
 - Each handler synchronizes writes to its own client socket.
 - Disconnects are handled through EOF, socket exceptions, and `finally`.
