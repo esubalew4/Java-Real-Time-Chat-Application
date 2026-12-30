@@ -1,12 +1,8 @@
 package server;
 
-import common.Protocol;
-
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -14,9 +10,7 @@ import java.util.concurrent.Executors;
 public class ChatServer {
     public static final int DEFAULT_PORT = 5555;
 
-    private final Map<Socket, ClientHandler> clients = new ConcurrentHashMap<>();
-    private final Map<String, Socket> usernames = new ConcurrentHashMap<>();
-    private final ChatHistory history = new ChatHistory();
+    private final ChatRoom room = new ChatRoom();
     private final ExecutorService clientPool = Executors.newCachedThreadPool();
 
     public static void main(String[] args) {
@@ -32,22 +26,13 @@ public class ChatServer {
                 Socket socket = serverSocket.accept();
                 socket.setKeepAlive(true);
                 System.out.println("Connection accepted from " + socket.getRemoteSocketAddress());
-                clientPool.execute(new ClientHandler(
-                        socket, clients, usernames, history, this::broadcast));
+                clientPool.execute(new ClientHandler(socket, room));
             }
         } catch (IOException e) {
             System.err.println("Server stopped: " + e.getMessage());
         } finally {
             clientPool.shutdownNow();
-            clients.keySet().forEach(socket -> {
-                try { socket.close(); } catch (IOException ignored) { }
-            });
+            room.closeAll();
         }
-    }
-
-    /** Sends a message to all active clients and records it in chat history. */
-    private void broadcast(String message) {
-        history.broadcast(message, clients);
-        System.out.println(message);
     }
 }

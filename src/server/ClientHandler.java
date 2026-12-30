@@ -9,30 +9,18 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
-import java.util.function.Consumer;
 
 /** Reads commands from one connected client and handles its lifecycle. */
 public class ClientHandler implements Runnable {
     private final Socket socket;
-    private final Map<Socket, ClientHandler> clients;
-    private final Map<String, Socket> usernames;
-    private final ChatHistory history;
-    private final Consumer<String> broadcaster;
+    private final ChatRoom room;
 
     private PrintWriter writer;
     private String displayName;
 
-    public ClientHandler(Socket socket,
-                         Map<Socket, ClientHandler> clients,
-                         Map<String, Socket> usernames,
-                         ChatHistory history,
-                         Consumer<String> broadcaster) {
+    public ClientHandler(Socket socket, ChatRoom room) {
         this.socket = socket;
-        this.clients = clients;
-        this.usernames = usernames;
-        this.history = history;
-        this.broadcaster = broadcaster;
+        this.room = room;
     }
 
     /** Synchronized because multiple server threads may broadcast to this socket. */
@@ -69,7 +57,7 @@ public class ClientHandler implements Runnable {
                 return;
             }
 
-            if (!history.join(requestedName, socket, this, usernames, clients)) {
+            if (!room.join(requestedName, socket, this)) {
                 send("[SYSTEM] Display name already in use. Reconnect with another name.");
                 return;
             }
@@ -87,8 +75,7 @@ public class ClientHandler implements Runnable {
                     String text = Protocol.clean(
                             command.substring(Protocol.MESSAGE.length())).trim();
                     if (!text.isEmpty()) {
-                        broadcaster.accept("[" + ChatTime.now() + "] "
-                                + displayName + ": " + text);
+                        room.broadcast(displayName, text);
                     }
                 }
             }
@@ -107,7 +94,7 @@ public class ClientHandler implements Runnable {
     }
 
     private void removeClient() {
-        history.leave(displayName, socket, usernames, clients);
+        room.leave(displayName, socket);
         closeSocket();
     }
 
