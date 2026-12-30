@@ -11,11 +11,19 @@ java-company-chat/
 │   ├── server/
 │   │   ├── ChatServer.java
 │   │   ├── ClientHandler.java
+│   │   ├── ChatRoom.java
 │   │   ├── ChatHistory.java
+│   │   ├── ClientRegistry.java
+│   │   ├── UserColorRegistry.java
 │   │   └── ChatTime.java
 │   ├── client/
 │   │   ├── ChatClient.java
 │   │   ├── ChatClientUI.java
+│   │   ├── ChatHeader.java
+│   │   ├── ChatComposer.java
+│   │   ├── ChatMessageRenderer.java
+│   │   ├── ChatComponents.java
+│   │   ├── ChatTheme.java
 │   │   └── ServerConnection.java
 │   └── common/
 │       └── Protocol.java
@@ -83,14 +91,14 @@ chat messages and join/leave notices. Restarting the server clears the history.
 ## Design notes
 
 - `ChatServer` accepts connections and creates a handler task per client.
-- `ClientHandler` reads commands from one socket and performs cleanup.
-- `ChatHistory` keeps a bounded 100-line history and coordinates history replay
-  with live broadcasts to avoid missing messages during a join. It also assigns
-  unique palette colors atomically as clients join and releases them on leave.
+- `ChatRoom` coordinates joins, leaves, history replay, and live broadcasts.
+- `ClientHandler` reads commands from one socket and performs client cleanup.
+- `ClientRegistry` owns active sockets and display-name uniqueness.
+- `ChatHistory` keeps only the bounded 100-line in-memory history.
+- `UserColorRegistry` allocates and releases server-assigned sender colors.
 - `ServerConnection` handles client socket I/O on a background reader thread.
-- `ChatClientUI` handles Swing presentation and user interaction, including
-  server-assigned bold sender colors, a green send button, and a modern message
-  composer.
+- `ChatClientUI` composes the Swing window; header, composer, rendering, theme,
+  and custom controls are separated into focused classes.
 - `Protocol` centralizes command prefixes and the UTF-8 color-assignment message.
 - `ConcurrentHashMap` manages active clients and unique display names.
 - Each handler synchronizes writes to its own client socket.
