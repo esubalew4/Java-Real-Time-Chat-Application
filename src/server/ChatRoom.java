@@ -28,6 +28,7 @@ public class ChatRoom {
 
             clients.sendToAll(Protocol.colorAssignmentMessage(
                     newColor.displayName(), newColor.hexColor()));
+                clients.sendToAll(Protocol.usersMessage(clients.displayNames()));
             broadcastLocked("[" + ChatTime.now() + "] [SYSTEM] "
                     + displayName + " joined the chat.");
             return true;
@@ -41,6 +42,7 @@ public class ChatRoom {
             }
             broadcastLocked("[" + ChatTime.now() + "] [SYSTEM] "
                     + displayName + " left the chat.");
+                clients.sendToAll(Protocol.usersMessage(clients.displayNames()));
             UserColorRegistry.UserColor released = colors.release(displayName);
             if (released != null) {
                 clients.sendToAll(
