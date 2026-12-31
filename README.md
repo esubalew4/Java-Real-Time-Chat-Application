@@ -88,6 +88,9 @@ chat messages and join/leave notices. Restarting the server clears the history.
 6. Send another message from a remaining client.
 7. Type `/quit` in a client to leave gracefully.
 
+The right-hand "People here" panel lists currently connected users and updates
+automatically whenever someone joins or leaves.
+
 ## Design notes
 
 - `ChatServer` accepts connections and creates a handler task per client.

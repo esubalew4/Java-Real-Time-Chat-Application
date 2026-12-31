@@ -2,6 +2,8 @@ package common;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Shared line-based protocol used by the chat server and clients.
@@ -15,6 +17,39 @@ public final class Protocol {
     public static final String QUIT = "QUIT";
     public static final String COLOR_ASSIGNMENT = "COLOR|";
     public static final String COLOR_RELEASE = "COLOR-RELEASE|";
+    public static final String USERS = "USERS|";
+
+    public static String usersMessage(List<String> usernames) {
+        StringBuilder message = new StringBuilder(USERS);
+        for (String username : usernames) {
+            if (message.length() > USERS.length()) {
+                message.append(',');
+            }
+            message.append(encodeUsername(username));
+        }
+        return message.toString();
+    }
+
+    public static List<String> parseUsersMessage(String message) {
+        if (message == null || !message.startsWith(USERS)) {
+            throw new IllegalArgumentException("Not a users message.");
+        }
+
+        String payload = message.substring(USERS.length());
+        if (payload.isEmpty()) {
+            return List.of();
+        }
+
+        List<String> usernames = new ArrayList<>();
+        try {
+            for (String encodedUsername : payload.split(",", -1)) {
+                usernames.add(decodeUsername(encodedUsername));
+            }
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Malformed users message.", e);
+        }
+        return List.copyOf(usernames);
+    }
 
     public static String colorAssignmentMessage(String username, String hexColor) {
         if (username == null || username.isEmpty() || !isHexColor(hexColor)) {

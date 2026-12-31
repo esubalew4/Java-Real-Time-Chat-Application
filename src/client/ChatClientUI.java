@@ -1,7 +1,10 @@
 package client;
 
+import common.Protocol;
+
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
 import javax.swing.SwingUtilities;
@@ -13,11 +16,13 @@ import java.awt.Font;
 import java.awt.Color;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.List;
 
 /** Swing window composition. Network and rendering details live in helpers. */
 public class ChatClientUI extends JFrame {
     private final JTextPane chatArea = new JTextPane();
     private final ChatHeader header = new ChatHeader();
+    private final ChatParticipantsPanel participants = new ChatParticipantsPanel();
     private final ChatComposer composer =
             new ChatComposer(this::sendMessage, this::quit);
     private final ChatMessageRenderer renderer = new ChatMessageRenderer(chatArea);
@@ -36,8 +41,11 @@ public class ChatClientUI extends JFrame {
 
         configureChatArea();
         JScrollPane conversation = createConversationPane();
+        JPanel chatContent = new JPanel(new BorderLayout());
+        chatContent.add(conversation, BorderLayout.CENTER);
+        chatContent.add(participants, BorderLayout.EAST);
         add(header, BorderLayout.NORTH);
-        add(conversation, BorderLayout.CENTER);
+        add(chatContent, BorderLayout.CENTER);
         add(composer, BorderLayout.SOUTH);
 
         composer.setEnabled(false);
@@ -80,6 +88,11 @@ public class ChatClientUI extends JFrame {
     }
 
     private void appendMessage(String message) {
+        if (message.startsWith(Protocol.USERS)) {
+            List<String> usernames = Protocol.parseUsersMessage(message);
+            SwingUtilities.invokeLater(() -> participants.updateUsers(usernames));
+            return;
+        }
         SwingUtilities.invokeLater(() -> renderer.append(message));
     }
 
