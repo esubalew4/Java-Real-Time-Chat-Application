@@ -1,4 +1,4 @@
-package client;
+package client.ui;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
@@ -22,8 +22,8 @@ public class ChatParticipantsPanel extends JPanel {
         setBackground(Color.WHITE);
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 1, 0, 0, new Color(0xE7ECF1)),
-                new EmptyBorder(20, 16, 16, 16)));
-        setPreferredSize(new Dimension(190, 0));
+                new EmptyBorder(18, 12, 14, 12)));
+            setPreferredSize(new Dimension(155, 0));
 
         JLabel title = new JLabel("People here");
         title.setFont(new Font("Segoe UI", Font.BOLD, 15));

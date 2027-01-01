@@ -1,4 +1,4 @@
-package client;
+package client.app;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;

@@ -8,23 +8,29 @@ multithreading, and a Swing GUI. No external libraries are required.
 ```text
 java-company-chat/
 ├── src/
-│   ├── server/
-│   │   ├── ChatServer.java
-│   │   ├── ClientHandler.java
-│   │   ├── ChatRoom.java
-│   │   ├── ChatHistory.java
-│   │   ├── ClientRegistry.java
-│   │   ├── UserColorRegistry.java
-│   │   └── ChatTime.java
 │   ├── client/
-│   │   ├── ChatClient.java
-│   │   ├── ChatClientUI.java
-│   │   ├── ChatHeader.java
-│   │   ├── ChatComposer.java
-│   │   ├── ChatMessageRenderer.java
-│   │   ├── ChatComponents.java
-│   │   ├── ChatTheme.java
-│   │   └── ServerConnection.java
+│   │   ├── app/
+│   │   │   ├── ChatClient.java
+│   │   │   └── ChatClientUI.java
+│   │   ├── net/
+│   │   │   └── ServerConnection.java
+│   │   └── ui/
+│   │       ├── ChatComposer.java
+│   │       ├── ChatComponents.java
+│   │       ├── ChatHeader.java
+│   │       ├── ChatMessageRenderer.java
+│   │       ├── ChatParticipantsPanel.java
+│   │       └── ChatTheme.java
+│   ├── server/
+│   │   ├── app/
+│   │   │   └── ChatServer.java
+│   │   └── core/
+│   │       ├── ChatHistory.java
+│   │       ├── ChatRoom.java
+│   │       ├── ChatTime.java
+│   │       ├── ClientHandler.java
+│   │       ├── ClientRegistry.java
+│   │       └── UserColorRegistry.java
 │   └── common/
 │       └── Protocol.java
 ├── README.md
@@ -36,19 +42,19 @@ java-company-chat/
 Run from the project root:
 
 ```bash
-javac -d out src/common/*.java src/server/*.java src/client/*.java
+javac -d out -sourcepath src src/server/app/ChatServer.java src/client/app/ChatClient.java
 ```
 
 ## Start server
 
 ```bash
-java -cp out server.ChatServer
+java -cp out server.app.ChatServer
 ```
 
 The default port is 5555. To use another port:
 
 ```bash
-java -cp out server.ChatServer 6000
+java -cp out server.app.ChatServer 6000
 ```
 
 ## Start five clients
@@ -56,17 +62,17 @@ java -cp out server.ChatServer 6000
 Open five separate terminals:
 
 ```bash
-java -cp out client.ChatClient 127.0.0.1 5555 Alice
-java -cp out client.ChatClient 127.0.0.1 5555 Bob
-java -cp out client.ChatClient 127.0.0.1 5555 Carol
-java -cp out client.ChatClient 127.0.0.1 5555 David
-java -cp out client.ChatClient 127.0.0.1 5555 Eve
+java -cp out client.app.ChatClient 127.0.0.1 5555 Alice
+java -cp out client.app.ChatClient 127.0.0.1 5555 Bob
+java -cp out client.app.ChatClient 127.0.0.1 5555 Carol
+java -cp out client.app.ChatClient 127.0.0.1 5555 David
+java -cp out client.app.ChatClient 127.0.0.1 5555 Eve
 ```
 
 Omit the display name to be prompted:
 
 ```bash
-java -cp out client.ChatClient 127.0.0.1 5555
+java -cp out client.app.ChatClient 127.0.0.1 5555
 ```
 
 For a different computer on the same LAN, replace `127.0.0.1` with the server
@@ -93,15 +99,14 @@ automatically whenever someone joins or leaves.
 
 ## Design notes
 
-- `ChatServer` accepts connections and creates a handler task per client.
+- `server.app.ChatServer` accepts connections and creates a handler task per client.
 - `ChatRoom` coordinates joins, leaves, history replay, and live broadcasts.
 - `ClientHandler` reads commands from one socket and performs client cleanup.
 - `ClientRegistry` owns active sockets and display-name uniqueness.
 - `ChatHistory` keeps only the bounded 100-line in-memory history.
 - `UserColorRegistry` allocates and releases server-assigned sender colors.
-- `ServerConnection` handles client socket I/O on a background reader thread.
-- `ChatClientUI` composes the Swing window; header, composer, rendering, theme,
-  and custom controls are separated into focused classes.
+- `client.net.ServerConnection` handles client socket I/O on a background reader thread.
+- `client.app.ChatClientUI` composes the window from focused classes in `client.ui`.
 - `Protocol` centralizes command prefixes and the UTF-8 color-assignment message.
 - `ConcurrentHashMap` manages active clients and unique display names.
 - Each handler synchronizes writes to its own client socket.
