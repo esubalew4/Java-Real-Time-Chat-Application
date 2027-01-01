@@ -1,4 +1,4 @@
-package server;
+package server.core;
 
 import common.Protocol;
 
@@ -10,6 +10,8 @@ public class ChatRoom {
     private final ChatHistory history = new ChatHistory();
     private final ClientRegistry clients = new ClientRegistry();
     private final UserColorRegistry colors = new UserColorRegistry();
+
+    public ChatRoom() { }
 
     public boolean join(String displayName, Socket socket, ClientHandler handler) {
         synchronized (lock) {

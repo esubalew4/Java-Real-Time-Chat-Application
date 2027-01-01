@@ -1,4 +1,4 @@
-package client;
+package client.ui;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -50,8 +50,15 @@ public final class ChatComponents {
     }
 
     public static class RoundedButton extends JButton {
+        private final Color baseColor;
+
         public RoundedButton(String text) {
+            this(text, ChatTheme.GREEN);
+        }
+
+        public RoundedButton(String text, Color baseColor) {
             super(text);
+            this.baseColor = baseColor;
             setFont(new Font("Segoe UI", Font.BOLD, 14));
             setForeground(Color.WHITE);
             setFocusPainted(false);
@@ -67,9 +74,9 @@ public final class ChatComponents {
             Graphics2D g = (Graphics2D) graphics.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                     RenderingHints.VALUE_ANTIALIAS_ON);
-            Color background = !isEnabled() ? new Color(0xA9CDBD)
-                    : getModel().isPressed() ? new Color(0x12865C)
-                    : getModel().isRollover() ? new Color(0x148D63) : ChatTheme.GREEN;
+                Color background = !isEnabled() ? new Color(0xC9C9C9)
+                    : getModel().isPressed() ? baseColor.darker()
+                    : getModel().isRollover() ? baseColor.brighter() : baseColor;
             g.setColor(background);
             g.fillRoundRect(0, 0, getWidth(), getHeight(), 14, 14);
             g.dispose();

@@ -1,4 +1,7 @@
-package server;
+package server.app;
+
+import server.core.ChatRoom;
+import server.core.ClientHandler;
 
 import java.io.IOException;
 import java.net.ServerSocket;

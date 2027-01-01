@@ -1,4 +1,4 @@
-package client;
+package client.net;
 
 import common.Protocol;
 

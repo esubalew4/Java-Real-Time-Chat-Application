@@ -1,9 +1,11 @@
-package client;
+package client.ui;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.util.function.Consumer;
@@ -27,6 +29,23 @@ public class ChatComposer extends JPanel {
         setEnabled(false);
         sendButton.addActionListener(event -> send(onSend, onQuit));
         messageField.addActionListener(event -> send(onSend, onQuit));
+        messageField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent event) {
+                updateSendButton();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent event) {
+                updateSendButton();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent event) {
+                updateSendButton();
+            }
+        });
+        updateSendButton();
     }
 
     private void send(Consumer<String> onSend, Runnable onQuit) {
@@ -43,8 +62,15 @@ public class ChatComposer extends JPanel {
     @Override
     public void setEnabled(boolean enabled) {
         super.setEnabled(enabled);
-        if (sendButton != null) sendButton.setEnabled(enabled);
         if (messageField != null) messageField.setEnabled(enabled);
+        if (sendButton != null) updateSendButton();
+    }
+
+    private void updateSendButton() {
+        if (sendButton != null && messageField != null) {
+            sendButton.setEnabled(messageField.isEnabled()
+                    && !messageField.getText().isBlank());
+        }
     }
 
     public void requestInputFocus() {
