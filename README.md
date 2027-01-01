@@ -11,6 +11,9 @@ multithreading, and a Swing GUI. No external libraries are required.
 
 ```text
 java-company-chat/
+├── docs/
+│   └── images/
+│       └── chat-interface.png
 ├── src/
 │   ├── client/
 │   │   ├── app/
