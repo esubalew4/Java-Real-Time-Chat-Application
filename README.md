@@ -3,6 +3,10 @@
 A Java 17+ real-time multi-client chat application using TCP/IP sockets,
 multithreading, and a Swing GUI. No external libraries are required.
 
+## Application Preview
+
+![Java Company LAN Chat application interface](docs/images/chat-interface.png)
+
 ## Project structure
 
 ```text
