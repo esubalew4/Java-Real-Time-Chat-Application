@@ -13,7 +13,8 @@ multithreading, and a Swing GUI. No external libraries are required.
 java-company-chat/
 ├── docs/
 │   └── images/
-│       └── chat-interface.png
+│       ├── chat-interface.png
+│       └── display-name-prompt.png
 ├── src/
 │   ├── client/
 │   │   ├── app/
@@ -81,6 +82,11 @@ Omit the display name to be prompted:
 ```bash
 java -cp out client.app.ChatClient 127.0.0.1 5555
 ```
+
+If you omit the display name, the client opens a prompt before connecting.
+Enter the name you want other participants to see, then select **OK**.
+
+![Display name prompt shown when no name is supplied](docs/images/display-name-prompt.png)
 
 For a different computer on the same LAN, replace `127.0.0.1` with the server
 computer's private IPv4 address. Allow inbound TCP port 5555 through its firewall.
